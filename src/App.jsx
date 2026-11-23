@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Routes, Route } from "react-router";
 import { supabase } from "./services/supabaseClient";
+import {createProject,fromProjectRow} from "./services/projectService";
 import "./App.css";
 
 import DashboardPage from "./pages/DashboardPage";
@@ -11,7 +12,8 @@ import EvolutionPage from "./pages/EvolutionPage";
 import Navigation from "./components/Navigation";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-
+import LabAccess from "./components/LabAccess";
+//pagina 36
 function createProjectFromRepository(repository) {
   return {
     id: crypto.randomUUID(),
@@ -38,82 +40,96 @@ function App() {
   const [editingProject, setEditingProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [session, setSession] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [sessionError, setSessionError] = useState("");
+
+
+  const loadRequest = useRef(0);
+
+  const loadData = useCallback(() => {
+    const requestId = ++loadRequest.current;
+
+    return Promise.all([
+      supabase.from("projects").select("*").order("created_at", { ascending: true }),
+      supabase.from("missions").select("*").order("created_at", { ascending: true }),
+    ]).then(([projectsResult, missionsResult]) => {
+
+      if (projectsResult.error) throw projectsResult.error;
+      if (missionsResult.error) throw missionsResult.error;
+
+      const formattedProjects = (projectsResult.data || []).map(fromProjectRow);
+      //const formattedMissions = (missionsResult.data || []).map(fromMissionRow);
+      const formattedMissions = (missionsResult.data || []).map((mission) => ({
+        ...mission,
+        completed: mission.completed || false,
+      }));
+
+      if (requestId !== loadRequest.current) return;
+      setProjects(formattedProjects);
+      setMissions(formattedMissions);
+    }).catch((error) => {
+      if (requestId === loadRequest.current) {
+        setLoadError(
+          error instanceof Error ? error.message : "Erro ao carregar os dados.",
+        );
+      }
+    }).finally(() => {
+      if (requestId === loadRequest.current) setLoading(false);
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
 
-    async function loadData() {
-      setLoading(true);
-      setLoadError("");
-
+    async function checkSession() {
       try {
-        const [projectsResult, missionsResult] = await Promise.all([
-          supabase.from("projects").select("*").order("created_at"),
+        const { data, error } =
+          await supabase.auth.getSession();
 
-          supabase.from("missions").select("*").order("created_at"),
-        ]);
+        if (error) throw error;
 
-        if (projectsResult.error) {
-          throw projectsResult.error;
-        }
-
-        if (missionsResult.error) {
-          throw missionsResult.error;
-        }
-
-        const formattedProjects = (projectsResult.data || []).map(
-          (project) => ({
-            id: project.id,
-            title: project.title,
-            description: project.description,
-            technologies: project.technologies || [],
-            status: project.status,
-            githubUrl: project.github_url || "",
-            deployUrl: project.deploy_url || "",
-          }),
-        );
-
-        const formattedMissions = (missionsResult.data || []).map(
-          (mission) => ({
-            id: mission.id,
-            title: mission.title,
-            description: mission.description,
-            technology: mission.technology,
-            difficulty: mission.difficulty,
-            xp: mission.xp,
-            completed: mission.completed,
-          }),
-        );
-
-        if (!active) return;
-
-        setProjects(formattedProjects);
-        setMissions(formattedMissions);
-
-        console.log("Projetos:", formattedProjects);
-
-        console.log("Missões:", formattedMissions);
-      } catch (error) {
         if (active) {
-          setLoadError(
-            error instanceof Error
-              ? error.message
-              : "Erro desconhecido ao carregar os dados.",
+          setSession(data.session);
+        }
+      } catch (err) {
+        if (active) {
+          setSessionError(
+            err?.message ||
+            "Erro ao verificar a sessão."
           );
-          console.error(error);
         }
       } finally {
         if (active) {
-          setLoading(false);
+          setCheckingSession(false);
         }
       }
     }
-    loadData();
+
+    checkSession();
 
     return () => {
       active = false;
     };
   }, []);
+
+  const userId = session?.user?.id;
+
+  useEffect(() => {
+    if (!userId) return;
+
+    loadData();
+
+    return () => {
+      loadRequest.current += 1;
+    };
+  }, [loadData, userId]);
+
+  function refreshData() {
+    setLoading(true);
+    setLoadError("");
+    loadData();
+  }
 
   //MISSÕES
   function toggleMission(missionId) {
@@ -149,9 +165,32 @@ function App() {
   }
 
   //PROJETOS
-  function addProject(newProject) {
-    setProjects([...projects, newProject]);
+ async function addProject(newProject) {
+  try {
+    const savedProject =
+      await createProject(newProject);
+
+    setProjects((previousProjects) => [
+      ...previousProjects,
+      savedProject,
+    ]);
+
+    return true;
+  } catch (error) {
+    console.error(
+      "Erro ao cadastrar projeto:",
+      error
+    );
+
+    window.alert(
+      error?.message ||
+        "Não foi possível cadastrar o projeto."
+    );
+
+    return false;
   }
+}
+
 
   function importRepository(repository) {
     const normalizeUrl = (url) =>
@@ -294,6 +333,50 @@ function App() {
       description: "Experiência Acumulada",
     },
   ];
+
+  if (checkingSession) {
+    return (
+      <main className="app">
+        <Header />
+        <p role="status">
+          Verificando acesso ao laboratório...
+        </p>
+        <Footer />
+      </main>
+    );
+  }
+
+  if (sessionError) {
+    return (
+      <main className="app">
+        <Header />
+        <p role="alert">{sessionError}</p>
+
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+        >
+          Tentar novamente
+        </button>
+
+        <Footer />
+      </main>
+    );
+  }
+
+  if (!session) {
+    return (
+      <main className="app">
+        <Header />
+
+        <LabAccess
+          onAuthenticated={setSession}
+        />
+
+        <Footer />
+      </main>
+    );
+  }
 
   return (
     <main className="app">

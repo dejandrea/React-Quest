@@ -507,10 +507,8 @@
 		{
 			"editingShapeId": null,
 			"croppingShapeId": null,
-			"selectedShapeIds": [
-				"shape:dTFAzYbxAM_nhh0sd7Qq9"
-			],
-			"hoveredShapeId": "shape:dTFAzYbxAM_nhh0sd7Qq9",
+			"selectedShapeIds": [],
+			"hoveredShapeId": null,
 			"erasingShapeIds": [],
 			"hintingShapeIds": [],
 			"focusedGroupId": null,
@@ -1629,6 +1627,48 @@
 			"typeName": "shape"
 		},
 		{
+			"x": 308.37794579565525,
+			"y": 78,
+			"rotation": 0,
+			"isLocked": false,
+			"opacity": 1,
+			"meta": {},
+			"id": "shape:6MleBjLiLuzm4l-eN4xrB",
+			"type": "text",
+			"props": {
+				"color": "red",
+				"size": "m",
+				"w": 65.78125,
+				"font": "draw",
+				"textAlign": "start",
+				"autoSize": true,
+				"scale": 3.203596798994196,
+				"richText": {
+					"type": "doc",
+					"attrs": {
+						"dir": "auto"
+					},
+					"content": [
+						{
+							"type": "paragraph",
+							"attrs": {
+								"dir": "auto"
+							},
+							"content": [
+								{
+									"type": "text",
+									"text": "CRUD"
+								}
+							]
+						}
+					]
+				}
+			},
+			"parentId": "page:yWxwrKAJtBE_SAjaQJvWm",
+			"index": "a1dKv",
+			"typeName": "shape"
+		},
+		{
 			"x": 1602.3100069647428,
 			"y": 315.26162884815886,
 			"rotation": 0,
@@ -1710,9 +1750,9 @@
 			"typeName": "shape"
 		},
 		{
-			"x": 197.81661326343792,
-			"y": -413.2583934872815,
-			"z": 1,
+			"x": 290.32728435161937,
+			"y": 58.83900766572272,
+			"z": 0.5934773132024597,
 			"meta": {},
 			"id": "camera:page:Yj3hnf79UR29vy5ZadMcd",
 			"typeName": "camera"
@@ -1953,6 +1993,21 @@
 			"parentId": "page:vHyBcuZesnLYNB7LO9esb",
 			"index": "aHtqA",
 			"typeName": "shape"
+		},
+		{
+			"editingShapeId": "shape:6MleBjLiLuzm4l-eN4xrB",
+			"croppingShapeId": null,
+			"selectedShapeIds": [
+				"shape:6MleBjLiLuzm4l-eN4xrB"
+			],
+			"hoveredShapeId": null,
+			"erasingShapeIds": [],
+			"hintingShapeIds": [],
+			"focusedGroupId": null,
+			"meta": {},
+			"id": "instance_page_state:page:yWxwrKAJtBE_SAjaQJvWm",
+			"pageId": "page:yWxwrKAJtBE_SAjaQJvWm",
+			"typeName": "instance_page_state"
 		},
 		{
 			"meta": {},
@@ -3230,6 +3285,14 @@
 			"parentId": "page:vHyBcuZesnLYNB7LO9esb",
 			"index": "aIhnr",
 			"typeName": "shape"
+		},
+		{
+			"x": 0,
+			"y": 0,
+			"z": 1,
+			"meta": {},
+			"id": "camera:page:yWxwrKAJtBE_SAjaQJvWm",
+			"typeName": "camera"
 		},
 		{
 			"x": 397.6666564941406,
@@ -5423,6 +5486,24 @@
 			"typeName": "shape"
 		},
 		{
+			"meta": {},
+			"id": "binding:mD4E068RUuHkiYJZ9o07v",
+			"type": "arrow",
+			"fromId": "shape:JDAtfqiUS1FxL9FbRCFcC",
+			"toId": "shape:6MleBjLiLuzm4l-eN4xrB",
+			"props": {
+				"isPrecise": true,
+				"isExact": false,
+				"normalizedAnchor": {
+					"x": 0.2912085532544827,
+					"y": 0.9292052224764537
+				},
+				"snap": "none",
+				"terminal": "start"
+			},
+			"typeName": "binding"
+		},
+		{
 			"x": 704.0000915527344,
 			"y": 481.6667175292969,
 			"rotation": 0,
@@ -5751,8 +5832,7 @@
 			"followingUserId": null,
 			"opacityForNextShape": 1,
 			"stylesForNextShape": {
-				"tldraw:geo": "rectangle",
-				"tldraw:color": "light-red"
+				"tldraw:color": "red"
 			},
 			"brush": null,
 			"scribbles": [],
@@ -5767,7 +5847,7 @@
 			"screenBounds": {
 				"x": 0,
 				"y": 0,
-				"w": 1222.666748046875,
+				"w": 965.3333740234375,
 				"h": 558.6666870117188
 			},
 			"insets": [
@@ -5785,15 +5865,15 @@
 			"isFocused": true,
 			"devicePixelRatio": 1.5,
 			"isCoarsePointer": false,
-			"isHoveringCanvas": true,
+			"isHoveringCanvas": false,
 			"openMenus": [],
-			"isChangingStyle": false,
+			"isChangingStyle": true,
 			"isReadonly": false,
 			"meta": {},
 			"duplicateProps": null,
 			"cameraState": "idle",
 			"id": "instance:instance",
-			"currentPageId": "page:Yj3hnf79UR29vy5ZadMcd",
+			"currentPageId": "page:yWxwrKAJtBE_SAjaQJvWm",
 			"typeName": "instance"
 		},
 		{
@@ -5981,6 +6061,13 @@
 			"id": "instance_page_state:page:-vUDBbG7a6Z-OSPLBsyPP",
 			"pageId": "page:-vUDBbG7a6Z-OSPLBsyPP",
 			"typeName": "instance_page_state"
+		},
+		{
+			"meta": {},
+			"id": "page:yWxwrKAJtBE_SAjaQJvWm",
+			"name": "Aula 19",
+			"index": "aANmb",
+			"typeName": "page"
 		},
 		{
 			"x": 972.6666870117188,
@@ -6287,6 +6374,48 @@
 			},
 			"parentId": "page:-vUDBbG7a6Z-OSPLBsyPP",
 			"index": "a2zco",
+			"typeName": "shape"
+		},
+		{
+			"x": 344.0000305175781,
+			"y": 351.3333435058594,
+			"rotation": 0,
+			"isLocked": false,
+			"opacity": 1,
+			"meta": {},
+			"id": "shape:kKX2PKFQ05s4RvYwXSktB",
+			"type": "text",
+			"props": {
+				"color": "black",
+				"size": "m",
+				"w": 57.9375,
+				"font": "draw",
+				"textAlign": "start",
+				"autoSize": true,
+				"scale": 1,
+				"richText": {
+					"type": "doc",
+					"attrs": {
+						"dir": "auto"
+					},
+					"content": [
+						{
+							"type": "paragraph",
+							"attrs": {
+								"dir": "auto"
+							},
+							"content": [
+								{
+									"type": "text",
+									"text": "feito"
+								}
+							]
+						}
+					]
+				}
+			},
+			"parentId": "page:yWxwrKAJtBE_SAjaQJvWm",
+			"index": "a3JWA",
 			"typeName": "shape"
 		},
 		{
@@ -6786,6 +6915,50 @@
 			},
 			"parentId": "page:Yj3hnf79UR29vy5ZadMcd",
 			"index": "a4nwQ",
+			"typeName": "shape"
+		},
+		{
+			"x": 380,
+			"y": 179.6666717529297,
+			"rotation": 0,
+			"isLocked": false,
+			"opacity": 1,
+			"meta": {},
+			"id": "shape:JDAtfqiUS1FxL9FbRCFcC",
+			"type": "arrow",
+			"props": {
+				"kind": "arc",
+				"elbowMidPoint": 0.5,
+				"dash": "draw",
+				"size": "m",
+				"fill": "none",
+				"color": "black",
+				"labelColor": "black",
+				"bend": 0,
+				"start": {
+					"x": 0,
+					"y": 0
+				},
+				"end": {
+					"x": -8.666656494140625,
+					"y": 161.00001525878906
+				},
+				"arrowheadStart": "none",
+				"arrowheadEnd": "arrow",
+				"richText": {
+					"type": "doc",
+					"content": [
+						{
+							"type": "paragraph"
+						}
+					]
+				},
+				"labelPosition": 0.5,
+				"font": "draw",
+				"scale": 1
+			},
+			"parentId": "page:yWxwrKAJtBE_SAjaQJvWm",
+			"index": "a2iWE",
 			"typeName": "shape"
 		}
 	]
