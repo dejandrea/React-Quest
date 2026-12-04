@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./GitHubExplorer.css";
 import GitHubRepoCard from "./GitHubRepoCard";
 
-function GitHubExplorer({projects, onImportRepository}) {
+function GitHubExplorer({ projects, onImportRepository }) {
   const [repositories, setRepositories] = useState([]);
   const [username, setUsername] = useState("profAndreaFranca");
   const [loading, setLoading] = useState(false);
@@ -11,6 +11,8 @@ function GitHubExplorer({projects, onImportRepository}) {
   const [searchedUsername, setSearchedUsername] = useState("");
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  const [importingId, setImportingId] = useState(null);
+
 
   async function searchRepositories(loadMore = false) {
     if (loading) return;
@@ -72,16 +74,34 @@ function GitHubExplorer({projects, onImportRepository}) {
     }
   }
 
-  function handleImport(repository) {
-    const imported = onImportRepository(repository);
+  async function handleImport(repository) {
+    if (importingId !== null) return;
 
-    if (!imported) {
-      window.alert("Este repositório já existe no portfólio.");
-      return;
+    setImportingId(repository.id);
+
+    try {
+      const result =
+        await onImportRepository(repository);
+
+      if (result === "duplicate") {
+        window.alert(
+          "Este repositório já está no portfólio."
+        );
+      }
+
+      if (result === "success") {
+        window.alert(
+          "Projeto importado e salvo com sucesso!"
+        );
+      }
+
+      // Caso result seja "error",
+      // addProject já apresentou o erro.
+    } finally {
+      setImportingId(null);
     }
-
-    window.alert("Este repositório foi importado com sucesso.");
   }
+
 
   return (
     <section className="github-explorer">
@@ -137,6 +157,8 @@ function GitHubExplorer({projects, onImportRepository}) {
                 repository={repository}
                 onImportRepository={handleImport}
                 isImported={isImported}
+                isImporting={importingId === repository.id}
+                importDisabled={importingId !== null}
               />
             );
           })}

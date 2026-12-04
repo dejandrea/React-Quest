@@ -1,7 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Routes, Route } from "react-router";
 import { supabase } from "./services/supabaseClient";
-import {createProject,fromProjectRow} from "./services/projectService";
+import { createProject, fromProjectRow, saveProject, removeProject } from "./services/projectService";
+import {
+  createMission,
+  saveMission,
+  removeMission,
+  setMissionCompleted,
+} from "./services/missionService";
 import "./App.css";
 
 import DashboardPage from "./pages/DashboardPage";
@@ -13,10 +19,10 @@ import Navigation from "./components/Navigation";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import LabAccess from "./components/LabAccess";
-//pagina 36
+
+
 function createProjectFromRepository(repository) {
   return {
-    id: crypto.randomUUID(),
     title: repository.name,
     description: repository.description || "Projeto importado do GitHub",
     technologies: [repository.language, ...(repository.topics || [])].filter(
@@ -132,113 +138,181 @@ function App() {
   }
 
   //MISSÕES
-  function toggleMission(missionId) {
-    const updatedMissions = missions.map((mission) => {
-      if (mission.id === missionId) {
-        return {
-          ...mission,
-          completed: !mission.completed,
-        };
-      }
-      return mission;
-    });
-    setMissions(updatedMissions);
+  async function toggleMission(id) {
+    const mission = missions.find((item) => item.id === id);
+    if (!mission) return;
+
+    try {
+      const saved = await setMissionCompleted(id, !mission.completed);
+      setMissions((previous) =>
+        previous.map((item) => (item.id === saved.id ? saved : item)),
+      );
+    } catch (error) {
+      window.alert(error?.message || "Não foi possível alterar a conclusão.");
+    }
   }
 
-  function addMission(newMission) {
-    setMissions([...missions, newMission]);
+  async function addMission(newMission) {
+    try {
+      const saved = await createMission(newMission);
+      setMissions((previous) => [...previous, saved]);
+      return true;
+    } catch (error) {
+      window.alert(error?.message || "Não foi possível criar a missão.");
+      return false;
+    }
   }
 
-  function deleteMission(missionId) {
-    const updatedMissions = missions.filter(
-      (mission) => mission.id !== missionId,
-    );
-    setMissions(updatedMissions);
+  async function deleteMission(id) {
+    try {
+      const removed = await removeMission(id);
+      setMissions((previous) =>
+        previous.filter((mission) => mission.id !== removed.id),
+      );
+      setEditingMission((current) => (current?.id === removed.id ? null : current));
+    } catch (error) {
+      window.alert(error?.message || "Não foi possível excluir a missão.");
+    }
   }
 
-  function updateMission(updatedMission) {
-    const updatedMissions = missions.map((mission) =>
-      mission.id === updatedMission.id ? updatedMission : mission,
-    );
-    setMissions(updatedMissions);
-    setEditingMission(null);
+  async function updateMission(updatedMission) {
+    try {
+      const saved = await saveMission(updatedMission);
+      setMissions((previous) =>
+        previous.map((mission) => (mission.id === saved.id ? saved : mission)),
+      );
+      setEditingMission((current) => (current?.id === saved.id ? null : current));
+      return true;
+    } catch (error) {
+      window.alert(error?.message || "Não foi possível salvar a missão.");
+      return false;
+    }
   }
 
   //PROJETOS
- async function addProject(newProject) {
-  try {
-    const savedProject =
-      await createProject(newProject);
+  async function addProject(newProject) {
+    try {
+      const savedProject =
+        await createProject(newProject);
 
-    setProjects((previousProjects) => [
-      ...previousProjects,
-      savedProject,
-    ]);
+      setProjects((previousProjects) => [
+        ...previousProjects,
+        savedProject,
+      ]);
 
-    return true;
-  } catch (error) {
-    console.error(
-      "Erro ao cadastrar projeto:",
-      error
-    );
+      return true;
+    } catch (error) {
+      console.error(
+        "Erro ao cadastrar projeto:",
+        error
+      );
 
-    window.alert(
-      error?.message ||
+      window.alert(
+        error?.message ||
         "Não foi possível cadastrar o projeto."
-    );
+      );
 
-    return false;
+      return false;
+    }
   }
+
+
+async function importRepository(repository) {
+  const normalizeUrl = (url) =>
+    (url || "")
+      .trim()
+      .replace(/\/+$/, "")
+      .replace(/\.git$/i, "")
+      .toLowerCase();
+
+  const repositoryUrl = normalizeUrl(
+    repository.html_url
+  );
+
+  const alreadyExists = projects.some(
+    (project) =>
+      normalizeUrl(project.githubUrl) ===
+      repositoryUrl
+  );
+
+  if (alreadyExists) {
+    return "duplicate";
+  }
+
+  const newProject =
+    createProjectFromRepository(repository);
+
+  const success = await addProject(newProject);
+
+  return success ? "success" : "error";
 }
 
 
-  function importRepository(repository) {
-    const normalizeUrl = (url) =>
-      (url || "")
-        .trim()
-        .replace(/\/+$/, "")
-        .replace(/\.git$/i, "")
-        .toLowerCase();
-
-    const repositoryUrl = normalizeUrl(repository.html_url);
-
-    const alreadyExists = projects.some(
-      (project) => normalizeUrl(project.githubUrl) === repositoryUrl,
+  async function deleteProject(projectId) {
+    const shouldDelete = window.confirm(
+      "Deseja realmente excluir este projeto?"
     );
 
-    if (alreadyExists) {
+    if (!shouldDelete) return false;
+
+    try {
+      const deletedId =
+        await removeProject(projectId);
+
+      setProjects((previousProjects) =>
+        previousProjects.filter(
+          (project) => project.id !== deletedId
+        )
+      );
+
+      setEditingProject((currentProject) =>
+        currentProject?.id === deletedId
+          ? null
+          : currentProject
+      );
+
+      return true;
+    } catch (error) {
+      console.error(error);
+
+      window.alert(
+        error?.message ||
+        "Não foi possível excluir o projeto."
+      );
+
       return false;
     }
-
-    const newProject = createProjectFromRepository(repository);
-
-    addProject(newProject);
-
-    return true;
   }
 
-  function deleteProject(projectId) {
-    const shouldDelete = window.confirm(
-      "Tem certeza que deseja excluir este projeto?",
-    );
 
-    if (!shouldDelete) {
-      return;
+  async function updateProject(updatedProject) {
+    try {
+      const savedProject =
+        await saveProject(updatedProject);
+
+      setProjects((previousProjects) =>
+        previousProjects.map((project) =>
+          project.id === savedProject.id
+            ? savedProject
+            : project
+        )
+      );
+
+      setEditingProject(null);
+
+      return true;
+    } catch (error) {
+      console.error(error);
+
+      window.alert(
+        error?.message ||
+        "Não foi possível editar o projeto."
+      );
+
+      return false;
     }
-
-    const updatedProjects = projects.filter(
-      (project) => project.id !== projectId,
-    );
-    setProjects(updatedProjects);
   }
 
-  function updateProject(updatedProject) {
-    const updatedProjects = projects.map((project) =>
-      project.id === updatedProject.id ? updatedProject : project,
-    );
-    setProjects(updatedProjects);
-    setEditingProject(null);
-  }
 
   const completedMissions = missions.filter((mission) => mission.completed);
 

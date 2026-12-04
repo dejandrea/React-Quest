@@ -1,7 +1,13 @@
 import { useId, useState } from "react";
 import "./GitHubRepoCard.css";
 
-function GitHubRepoCard({ repository, onImportRepository, isImported}) {
+function GitHubRepoCard({
+  repository,
+  onImportRepository,
+  isImported,
+  isImporting,
+  importDisabled
+}) {
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const descriptionId = useId();
   const description = repository.description || "Sem descrição disponível.";
@@ -29,7 +35,7 @@ function GitHubRepoCard({ repository, onImportRepository, isImported}) {
       )}
 
       <div className="github-repo-card__details">
-        <span>Linguagem: {repository.language +" " + repository.topics?.join(", ") || "Não especificada"}</span>
+        <span>Linguagem: {repository.language + " " + repository.topics?.join(", ") || "Não especificada"}</span>
 
         <span>⭐ {repository.stargazers_count}</span>
       </div>
@@ -41,9 +47,14 @@ function GitHubRepoCard({ repository, onImportRepository, isImported}) {
         type="button"
         onClick={() => onImportRepository(repository)}
         disabled={isImported}
-        className ="github-repo-card__import"
+        className="github-repo-card__import"
       >
-        {isImported ? "Importado" : "Importar"}
+        {isImported
+          ? "✓ Já importado"
+          : isImporting
+            ? "Importando..."
+            : "Importar para o portfólio"}
+
       </button>
     </article>
   );

@@ -51,3 +51,38 @@ export async function createProject(project) {
 
   return fromProjectRow(data);
 }
+
+export async function saveProject(project) {
+  const payload = toProjectPayload(project);
+
+  if (!payload.title) {
+    throw new Error(
+      "Informe o título do projeto."
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .update(payload)
+    .eq("id", project.id)
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return fromProjectRow(data);
+}
+
+export async function removeProject(projectId) {
+  const { data, error } = await supabase
+    .from("projects")
+    .delete()
+    .eq("id", projectId)
+    .select("id")
+    .single();
+
+  if (error) throw error;
+
+  return data.id;
+}
+

@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 import "./MissionForm.css";
 
 
@@ -9,53 +9,49 @@ function MissionForm({ onAddMission, editingMission, onUpdateMission }) {
     const [difficulty, setDifficulty] = useState("Fácil");
     const [xp, setXp] = useState(50);
 
-    useEffect(()=>{
-        if(editingMission){
-            setTitle(editingMission.title)
-            setDescription(editingMission.description)
-            setTechnology(editingMission.technology)
-            setDifficulty(editingMission.difficulty)
-            setXp(editingMission.xp)
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        if (editingMission) {
+            setTitle(editingMission.title);
+            setDescription(editingMission.description ?? "");
+            setTechnology(editingMission.technology);
+            setDifficulty(editingMission.difficulty);
+            setXp(editingMission.xp);
         }
-    },[editingMission])
+    }, [editingMission]);
 
-    function handleSubmit(event){
-        event.preventDefault()
+    async function handleSubmit(event) {
+        event.preventDefault();
 
-        if(!title.trim() || !description.trim()){
-            alert("Preencha o título e a descrição da missão!")
+        if (saving) return;
+
+        if (!title.trim() || !description.trim()) {
+            alert("Preencha o título e a descrição da missão!");
             return;
         }
 
-        const newMission = {
-            id: Date.now(),
-            title,
-            description,
-            technology,
-            difficulty,
-            xp,
-            completed:false,
+        const newMission = { title, description, technology, difficulty, xp };
+
+        setSaving(true);
+
+        try {
+            const success = editingMission
+                ? await onUpdateMission({ ...newMission, id: editingMission.id })
+                : await onAddMission(newMission);
+
+            if (!success) return;
+
+            setTitle("");
+            setDescription("");
+            setTechnology("React");
+            setDifficulty("Fácil");
+            setXp(50);
+        } finally {
+            setSaving(false);
         }
-
-        if(editingMission){
-           onUpdateMission({
-            ...newMission,
-            id: editingMission.id,
-            completed: editingMission.completed
-           }) 
-        }else{
-           onAddMission(newMission) 
-        }
-
-        
-
-        setTitle("")
-        setDescription("")
-        setTechnology("React")
-        setDifficulty("Fácil")
-        setXp(50)
     }
-    
+
     return(
         <section className="mission-form-section">
             <div className="mission-form-heading">
@@ -122,8 +118,8 @@ function MissionForm({ onAddMission, editingMission, onUpdateMission }) {
                         step={10}
                     />
                 </div>
-                <button className="mission-form__button" type="submit">
-                    {editingMission ? "Salvar Alterações" : "Adicionar Missão"}
+                <button className="mission-form__button" type="submit" disabled={saving}>
+                    {saving ? "Salvando..." : editingMission ? "Salvar Alterações" : "Adicionar Missão"}
                 </button>
             </form>
 
