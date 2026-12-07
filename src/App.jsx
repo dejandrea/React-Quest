@@ -18,7 +18,7 @@ import EvolutionPage from "./pages/EvolutionPage";
 import Navigation from "./components/Navigation";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import LabAccess from "./components/LabAccess";
+import AuthForm from "./components/AuthForm";
 
 
 function createProjectFromRepository(repository) {
@@ -49,12 +49,17 @@ function App() {
   const [session, setSession] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState("");
+  const [loadedUserId, setLoadedUserId] = useState(null);
 
+  const userId = session?.user?.id;
 
   const loadRequest = useRef(0);
 
   const loadData = useCallback(() => {
     const requestId = ++loadRequest.current;
+
+    setLoading(true);
+    setLoadError("");
 
     return Promise.all([
       supabase.from("projects").select("*").order("created_at", { ascending: true }),
@@ -74,6 +79,7 @@ function App() {
       if (requestId !== loadRequest.current) return;
       setProjects(formattedProjects);
       setMissions(formattedMissions);
+      setLoadedUserId(userId);
     }).catch((error) => {
       if (requestId === loadRequest.current) {
         setLoadError(
@@ -83,46 +89,52 @@ function App() {
     }).finally(() => {
       if (requestId === loadRequest.current) setLoading(false);
     });
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
-    let active = true;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(
+      (event, currentSession) => {
+        setSession(currentSession);
 
-    async function checkSession() {
-      try {
-        const { data, error } =
-          await supabase.auth.getSession();
-
-        if (error) throw error;
-
-        if (active) {
-          setSession(data.session);
+        if (event === "INITIAL_SESSION") {
+          setCheckingSession(false);
         }
-      } catch (err) {
-        if (active) {
-          setSessionError(
-            err?.message ||
-            "Erro ao verificar a sessão."
-          );
+
+        if (event === "SIGNED_IN") {
+          setSessionError("");
+          setCheckingSession(false);
         }
-      } finally {
-        if (active) {
+
+        if (event === "SIGNED_OUT") {
+          setSessionError("");
           setCheckingSession(false);
         }
       }
-    }
-
-    checkSession();
+    );
 
     return () => {
-      active = false;
+      subscription.unsubscribe();
     };
   }, []);
 
-  const userId = session?.user?.id;
-
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      loadRequest.current += 1;
+
+      setProjects([]);
+      setMissions([]);
+
+      setEditingProject(null);
+      setEditingMission(null);
+
+      setLoadedUserId(null);
+      setLoadError("");
+      setFeedback("");
+
+      return;
+    }
 
     loadData();
 
@@ -130,6 +142,7 @@ function App() {
       loadRequest.current += 1;
     };
   }, [loadData, userId]);
+
 
   function refreshData() {
     setLoading(true);
@@ -217,35 +230,35 @@ function App() {
   }
 
 
-async function importRepository(repository) {
-  const normalizeUrl = (url) =>
-    (url || "")
-      .trim()
-      .replace(/\/+$/, "")
-      .replace(/\.git$/i, "")
-      .toLowerCase();
+  async function importRepository(repository) {
+    const normalizeUrl = (url) =>
+      (url || "")
+        .trim()
+        .replace(/\/+$/, "")
+        .replace(/\.git$/i, "")
+        .toLowerCase();
 
-  const repositoryUrl = normalizeUrl(
-    repository.html_url
-  );
+    const repositoryUrl = normalizeUrl(
+      repository.html_url
+    );
 
-  const alreadyExists = projects.some(
-    (project) =>
-      normalizeUrl(project.githubUrl) ===
-      repositoryUrl
-  );
+    const alreadyExists = projects.some(
+      (project) =>
+        normalizeUrl(project.githubUrl) ===
+        repositoryUrl
+    );
 
-  if (alreadyExists) {
-    return "duplicate";
+    if (alreadyExists) {
+      return "duplicate";
+    }
+
+    const newProject =
+      createProjectFromRepository(repository);
+
+    const success = await addProject(newProject);
+
+    return success ? "success" : "error";
   }
-
-  const newProject =
-    createProjectFromRepository(repository);
-
-  const success = await addProject(newProject);
-
-  return success ? "success" : "error";
-}
 
 
   async function deleteProject(projectId) {
@@ -443,14 +456,13 @@ async function importRepository(repository) {
       <main className="app">
         <Header />
 
-        <LabAccess
-          onAuthenticated={setSession}
-        />
+        <AuthForm />
 
         <Footer />
       </main>
     );
   }
+
 
   return (
     <main className="app">
@@ -459,8 +471,10 @@ async function importRepository(repository) {
       <Navigation />
 
       <div className="dashboard">
-        {loading ? (
-          <p role="status">Carregando sua jornada...</p>
+        {loading || loadedUserId !== userId ? (
+          <p role="status">
+            Carregando sua jornada...
+          </p>
         ) : loadError ? (
           <p role="alert">
             Não foi possível carregar os dados.
