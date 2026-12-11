@@ -19,6 +19,10 @@ function Navigation() {
       <NavLink to="/evolution">
         Evolução
       </NavLink>
+
+      <NavLink to="/profile">
+        Perfil
+      </NavLink>
     </nav>
   );
 }

@@ -9,11 +9,13 @@ import {
   setMissionCompleted,
 } from "./services/missionService";
 import "./App.css";
+import { logoutUser } from "./services/authService";
 
 import DashboardPage from "./pages/DashboardPage";
 import MissionsPage from "./pages/MissionsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import EvolutionPage from "./pages/EvolutionPage";
+import ProfilePage from "./pages/ProfilePage";
 
 import Navigation from "./components/Navigation";
 import Header from "./components/Header";
@@ -50,6 +52,8 @@ function App() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState("");
   const [loadedUserId, setLoadedUserId] = useState(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [feedback, setFeedback] = useState("");
 
   const userId = session?.user?.id;
 
@@ -142,6 +146,23 @@ function App() {
       loadRequest.current += 1;
     };
   }, [loadData, userId]);
+
+  async function handleLogout() {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+
+    try {
+      await logoutUser();
+    } catch (err) {
+      window.alert(
+        err?.message ||
+        "Não foi possível sair da aplicação."
+      );
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
 
   function refreshData() {
@@ -470,6 +491,23 @@ function App() {
 
       <Navigation />
 
+      <div className="session-bar">
+        <span>
+          Conectado como: {session.user.email}
+        </span>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+        >
+          {loggingOut
+            ? "Saindo..."
+            : "Sair"}
+        </button>
+      </div>
+
+
       <div className="dashboard">
         {loading || loadedUserId !== userId ? (
           <p role="status">
@@ -538,6 +576,16 @@ function App() {
                 />
               }
             />
+
+            <Route
+              path="/profile"
+              element={
+                <ProfilePage
+                  user={session.user}
+                />
+              }
+            />
+
           </Routes>
         )}
       </div>
