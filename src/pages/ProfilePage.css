@@ -1,0 +1,151 @@
+.profile-page {
+  max-width: 720px;
+  margin: 0 auto;
+  color: #e2e8f0;
+}
+
+.profile-page__header {
+  margin-bottom: 24px;
+}
+
+.profile-page__header h1 {
+  margin: 8px 0;
+}
+
+.profile-page__tag {
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.profile-form {
+  padding: 24px;
+
+  background: #111827;
+
+  border: 1px solid #334155;
+  border-radius: 20px;
+}
+
+.profile-form fieldset {
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+
+  border: 0;
+}
+
+.profile-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 20px;
+
+  padding: 16px;
+
+  background: #1e293b;
+  border-radius: 16px;
+}
+
+.profile-preview h2 {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.profile-preview p {
+  color: #a78bfa;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-form h3 {
+  margin: 0;
+}
+
+.profile-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  font-weight: 500;
+}
+
+.profile-form input,
+.profile-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 12px;
+
+  background: #0f172a;
+  color: #f1f5f9;
+
+  border: 1px solid #475569;
+  border-radius: 8px;
+
+  font: inherit;
+}
+
+.profile-form input:focus,
+.profile-form textarea:focus {
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+}
+
+.profile-form textarea {
+  resize: vertical;
+}
+
+.profile-form small {
+  color: #94a3b8;
+}
+
+.profile-form input[readonly] {
+  opacity: 0.65;
+}
+
+.profile-save-button {
+  padding: 14px;
+
+  background: #7c3aed;
+  color: white;
+
+  border: none;
+  border-radius: 10px;
+
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.profile-save-button:hover {
+  background: #6d28d9;
+}
+
+.profile-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-message {
+  padding: 12px;
+
+  background: #1e293b;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .profile-form {
+    padding: 16px;
+  }
+
+  .profile-preview {
+    gap: 12px;
+  }
+}

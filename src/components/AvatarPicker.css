@@ -1,0 +1,52 @@
+.avatar-picker {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(75px, 1fr));
+
+  gap: 10px;
+}
+
+.avatar-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 6px;
+  padding: 12px 6px;
+
+  background: #1e293b;
+  color: #e2e8f0;
+
+  border: 2px solid transparent;
+  border-radius: 12px;
+
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.avatar-option span {
+  font-size: 30px;
+}
+
+.avatar-option small {
+  font-size: 11px;
+}
+
+.avatar-option:hover {
+  transform: translateY(-3px);
+  background: #334155;
+}
+
+.avatar-option.selected {
+  border-color: #a78bfa;
+  background: #312e81;
+
+  box-shadow:
+    0 0 12px rgba(167, 139, 250, 0.35);
+}
+
+.avatar-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}

@@ -1,9 +1,11 @@
 import './Welcome.css'
-function Welcome() {
+function Welcome({codename}) {
   return (
     <section className="welcome">
       <p className="welcome__tag">Sua Jornada Começa Agora!</p>
-      <h1>React Quest</h1>
+      <h1>
+        Bem-vindo, <strong>{codename || "Dev" }</strong>!
+      </h1>
 
       <h2>Central de Missões e Evolução Dev</h2>
 

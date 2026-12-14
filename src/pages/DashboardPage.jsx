@@ -2,20 +2,35 @@ import Welcome from "../components/Welcome";
 import ProfileCard from "../components/ProfileCard";
 import SummaryCard from "../components/SummaryCard";
 
-function DashboardPage({ summaryData }) {
+function DashboardPage({
+  summaryData,
+  profile,
+}) {
+  const name =
+    profile.display_name || "Desenvolvedor";
+
+  const codename =
+    profile.codename || "NovoDev";
+
+  const favoriteArea =
+    profile.favorite_area || "Em descoberta";
+
   return (
     <>
-      <Welcome />
+      <Welcome codename={codename} />
 
       <ProfileCard
-        name="Andréa"
-        codename="CodeMaster"
-        favoriteArea="Desenvolvimento Web"
-        level="Aprendiz React"
+        name={name}
+        codename={codename}
+        favoriteArea={favoriteArea}
+        avatar={profile.avatar}
+        bio={profile.bio}
+        level="Recruta Dev"
       />
 
       <section className="summary-section">
-        <h2>Resumo da Jornada</h2>
+        <h2>Resumo da jornada</h2>
+
         <div className="summary-grid">
           {summaryData.map((item) => (
             <SummaryCard
@@ -32,3 +47,4 @@ function DashboardPage({ summaryData }) {
 }
 
 export default DashboardPage;
+

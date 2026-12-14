@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Routes, Route } from "react-router";
 import { supabase } from "./services/supabaseClient";
+import { logoutUser } from "./services/authService";
+import { getProfile, saveProfile } from "./services/profileService";
 import { createProject, fromProjectRow, saveProject, removeProject } from "./services/projectService";
 import {
   createMission,
@@ -9,7 +11,6 @@ import {
   setMissionCompleted,
 } from "./services/missionService";
 import "./App.css";
-import { logoutUser } from "./services/authService";
 
 import DashboardPage from "./pages/DashboardPage";
 import MissionsPage from "./pages/MissionsPage";
@@ -53,47 +54,91 @@ function App() {
   const [sessionError, setSessionError] = useState("");
   const [loadedUserId, setLoadedUserId] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [feedback, setFeedback] = useState("");
+  const [profile, setProfile] = useState(null);
 
   const userId = session?.user?.id;
 
   const loadRequest = useRef(0);
 
   const loadData = useCallback(() => {
+    if (!userId) return;
+
     const requestId = ++loadRequest.current;
 
-    setLoading(true);
-    setLoadError("");
-
     return Promise.all([
-      supabase.from("projects").select("*").order("created_at", { ascending: true }),
-      supabase.from("missions").select("*").order("created_at", { ascending: true }),
-    ]).then(([projectsResult, missionsResult]) => {
+      supabase
+        .from("projects")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", {
+          ascending: true,
+        }),
 
-      if (projectsResult.error) throw projectsResult.error;
-      if (missionsResult.error) throw missionsResult.error;
+      supabase
+        .from("missions")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", {
+          ascending: true,
+        }),
 
-      const formattedProjects = (projectsResult.data || []).map(fromProjectRow);
-      //const formattedMissions = (missionsResult.data || []).map(fromMissionRow);
-      const formattedMissions = (missionsResult.data || []).map((mission) => ({
-        ...mission,
-        completed: mission.completed || false,
-      }));
+      getProfile(userId),
+    ])
+      .then(
+        ([
+          projectsResult,
+          missionsResult,
+          profileResult,
+        ]) => {
+          if (projectsResult.error) {
+            throw projectsResult.error;
+          }
 
-      if (requestId !== loadRequest.current) return;
-      setProjects(formattedProjects);
-      setMissions(formattedMissions);
-      setLoadedUserId(userId);
-    }).catch((error) => {
-      if (requestId === loadRequest.current) {
-        setLoadError(
-          error instanceof Error ? error.message : "Erro ao carregar os dados.",
-        );
-      }
-    }).finally(() => {
-      if (requestId === loadRequest.current) setLoading(false);
-    });
+          if (missionsResult.error) {
+            throw missionsResult.error;
+          }
+
+          if (
+            requestId !== loadRequest.current
+          ) {
+            return;
+          }
+
+          const formattedProjects =
+            (projectsResult.data || [])
+              .map(fromProjectRow);
+
+          const formattedMissions = (missionsResult.data || []).map((mission) => ({
+            ...mission,
+            completed: mission.completed ?? false,
+          }));
+
+          setLoadError("");
+          setProjects(formattedProjects);
+          setMissions(formattedMissions);
+          setProfile(profileResult);
+          setLoadedUserId(userId);
+        }
+      )
+      .catch((error) => {
+        if (
+          requestId === loadRequest.current
+        ) {
+          setLoadError(
+            error?.message ||
+            "Erro ao carregar os dados."
+          );
+        }
+      })
+      .finally(() => {
+        if (
+          requestId === loadRequest.current
+        ) {
+          setLoading(false);
+        }
+      });
   }, [userId]);
+
 
   useEffect(() => {
     const {
@@ -129,13 +174,13 @@ function App() {
 
       setProjects([]);
       setMissions([]);
+      setProfile(null);
 
       setEditingProject(null);
       setEditingMission(null);
 
       setLoadedUserId(null);
       setLoadError("");
-      setFeedback("");
 
       return;
     }
@@ -170,6 +215,41 @@ function App() {
     setLoadError("");
     loadData();
   }
+
+  async function handleSaveProfile(
+    updatedProfile
+  ) {
+    if (!userId) return false;
+
+    const requestId = ++loadRequest.current;
+
+    try {
+      const savedProfile = await saveProfile(
+        userId,
+        updatedProfile
+      );
+
+      if (requestId !== loadRequest.current) {
+        return false;
+      }
+
+      setProfile(savedProfile);
+
+      return true;
+    } catch (error) {
+      if (requestId !== loadRequest.current) {
+        return false;
+      }
+
+      window.alert(
+        error?.message ||
+        "Não foi possível salvar o perfil."
+      );
+
+      return false;
+    }
+  }
+
 
   //MISSÕES
   async function toggleMission(id) {
@@ -509,20 +589,25 @@ function App() {
 
 
       <div className="dashboard">
-        {loading || loadedUserId !== userId ? (
-          <p role="status">
-            Carregando sua jornada...
-          </p>
-        ) : loadError ? (
-          <p role="alert">
-            Não foi possível carregar os dados.
-            {` ${loadError}`}
-          </p>
+        {loadError ? (
+          <div role="alert">
+            <p>Não foi possível carregar os dados. {loadError}</p>
+            <button type="button" onClick={refreshData}>
+              Tentar novamente
+            </button>
+          </div>
+        ) : loading || loadedUserId !== userId ? (
+          <p role="status">Carregando sua jornada...</p>
         ) : (
           <Routes>
             <Route
               path="/"
-              element={<DashboardPage summaryData={summaryData} />}
+              element={
+              <DashboardPage
+                  summaryData={summaryData}
+                  profile={profile}
+                  />
+                }
             />
 
             <Route
@@ -581,10 +666,14 @@ function App() {
               path="/profile"
               element={
                 <ProfilePage
+                  key={userId}
                   user={session.user}
+                  profile={profile}
+                  onSaveProfile={handleSaveProfile}
                 />
               }
             />
+
 
           </Routes>
         )}
